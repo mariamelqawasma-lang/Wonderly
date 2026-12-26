@@ -29,17 +29,16 @@ jobs:
 
       - name: Configure persistent Bloomie signing key
         env:
-          BLOOMIE_KEYSTORE_BASE64: ${{ secrets.BLOOMIE_KEYSTORE_BASE64 }}
-          BLOOMIE_STORE_PASSWORD: ${{ secrets.BLOOMIE_STORE_PASSWORD }}
-          BLOOMIE_KEY_ALIAS: ${{ secrets.BLOOMIE_KEY_ALIAS }}
-          BLOOMIE_KEY_PASSWORD: ${{ secrets.BLOOMIE_KEY_PASSWORD }}
+          BLOOMIE_SIGNING_BUNDLE: ${{ secrets.BLOOMIE_SIGNING_BUNDLE }}
         run: |
-          test -n "$BLOOMIE_KEYSTORE_BASE64" || (echo "Missing BLOOMIE_KEYSTORE_BASE64 repository secret" && exit 1)
-          test -n "$BLOOMIE_STORE_PASSWORD" || (echo "Missing BLOOMIE_STORE_PASSWORD repository secret" && exit 1)
-          test -n "$BLOOMIE_KEY_ALIAS" || (echo "Missing BLOOMIE_KEY_ALIAS repository secret" && exit 1)
-          test -n "$BLOOMIE_KEY_PASSWORD" || (echo "Missing BLOOMIE_KEY_PASSWORD repository secret" && exit 1)
-          echo "$BLOOMIE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/bloomie-signing.jks"
-          echo "BLOOMIE_KEYSTORE_PATH=$RUNNER_TEMP/bloomie-signing.jks" >> "$GITHUB_ENV"
+          test -n "$BLOOMIE_SIGNING_BUNDLE" || (echo "Missing BLOOMIE_SIGNING_BUNDLE repository secret" && exit 1)
+          echo "$BLOOMIE_SIGNING_BUNDLE" | base64 --decode > "$RUNNER_TEMP/bloomie-signing-bundle.zip"
+          mkdir -p "$RUNNER_TEMP/bloomie-signing"
+          unzip -q "$RUNNER_TEMP/bloomie-signing-bundle.zip" -d "$RUNNER_TEMP/bloomie-signing"
+          set -a
+          source "$RUNNER_TEMP/bloomie-signing/signing.properties"
+          set +a
+          echo "BLOOMIE_KEYSTORE_PATH=$RUNNER_TEMP/bloomie-signing/bloomie-signing.jks" >> "$GITHUB_ENV"
           echo "BLOOMIE_STORE_PASSWORD=$BLOOMIE_STORE_PASSWORD" >> "$GITHUB_ENV"
           echo "BLOOMIE_KEY_ALIAS=$BLOOMIE_KEY_ALIAS" >> "$GITHUB_ENV"
           echo "BLOOMIE_KEY_PASSWORD=$BLOOMIE_KEY_PASSWORD" >> "$GITHUB_ENV"
