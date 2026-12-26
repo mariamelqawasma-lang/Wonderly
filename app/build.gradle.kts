@@ -8,11 +8,11 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.wonderly.app"
+        applicationId = "com.wonderly.app.preview"
         minSdk = 23
         targetSdk = 35
         versionCode = 3
-        versionName = "1.1"
+        versionName = "1.1-preview"
     }
 
     compileOptions {
